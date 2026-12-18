@@ -205,3 +205,19 @@ img {
         max-width: 300px;
     }
 }
+
+#resetInfo {
+    margin-top: 5px;
+    text-align: center;
+    color: white;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+#resetTimer {
+    margin-top: 10px;
+    text-align: center;
+    color: white;
+    font-size: 20px;
+    font-weight: bold;
+}
