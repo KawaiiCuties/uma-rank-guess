@@ -61,12 +61,13 @@ if (
     if (availableImages.length === 0) {
         availableImages = umaImages;
     }
+    
+    // Select the next Uma in the list
+    let previousIndex = umaImages.indexOf(previousImage);
 
-    // Select a new random Uma
-    const randomImage =
-        availableImages[
-            Math.floor(Math.random() * availableImages.length)
-        ];
+        let nextIndex = (previousIndex + 1) % umaImages.length;
+
+        const randomImage = umaImages[nextIndex];
 
     gameData = {
         image: randomImage,
