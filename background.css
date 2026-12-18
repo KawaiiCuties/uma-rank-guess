@@ -69,7 +69,7 @@ img {
     position: relative;
     display: flex;
     justify-content: center;
-    align-items: flex-start;
+    align-items: center;
     flex: 0 1 500px;
     min-width: 0;
 }
@@ -81,25 +81,27 @@ img {
     display: block;
 }
 
-.image-cover {
-    position: absolute;
-
-    top: 50px;
-    left: 40%;
-    transform: translateX(-50%);
-
-    width: 100px;
-    height: 65px;
-
-    background-color: black;
-    z-index: 1;
+.image-wrapper {
+    position: relative;
+    width: 100%;
+    max-width: 500px;
 }
 
-@media (max-width: 700px) {
-    .image-cover {
-        width: 20%;
-        height: 65px;
-    }
+.image-wrapper img {
+    width: 100%;
+    height: auto;
+    display: block;
+}
+
+.image-cover {
+    position: absolute;
+    top: 3%;
+    left: 40%;
+    transform: translateX(-50%);
+    width: 20%;
+    height: 12%;
+    background-color: black;
+    z-index: 1;
 }
 
 /* Input and button on the right */
