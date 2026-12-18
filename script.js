@@ -53,14 +53,6 @@ if (
     const previousImage = gameData
         ? gameData.image
         : localStorage.getItem("lastUmaImage");
-
-    let availableImages = umaImages.filter(
-        image => image !== previousImage
-    );
-
-    if (availableImages.length === 0) {
-        availableImages = umaImages;
-    }
     
     // Select the next Uma in the list
     let previousIndex = umaImages.indexOf(previousImage);
@@ -153,6 +145,7 @@ function saveGame() {
     localStorage.setItem("gameData", JSON.stringify(gameData));
 }
 
+
 // Countdown and reset game
 function scheduleReset() {
 
@@ -162,7 +155,7 @@ function scheduleReset() {
 
     const resetTimer = document.getElementById("resetTimer");
 
-    const countdown = setInterval(function() {
+    function updateCountdown() {
 
         // Calculate remaining time
         const elapsedTime = Date.now() - gameData.endedAt;
@@ -170,23 +163,46 @@ function scheduleReset() {
 
         if (remainingTime <= 0) {
 
-            clearInterval(countdown);
-
             localStorage.setItem("lastUmaImage", gameData.image);
             localStorage.removeItem("gameData");
 
             location.reload();
-
-        } else {
-
-            // Convert milliseconds to seconds
-            const seconds = Math.ceil(remainingTime / 1000);
-
-            resetTimer.textContent =
-                "Next Uma appears in: " + seconds + " seconds";
+            return;
         }
 
-    }, 250);
+        // Convert milliseconds into hours, minutes, and seconds
+        const hours = Math.floor(
+            remainingTime / (1000 * 60 * 60)
+        );
+
+        const minutes = Math.floor(
+            (remainingTime % (1000 * 60 * 60)) / (1000 * 60)
+        );
+
+        const seconds = Math.floor(
+            (remainingTime % (1000 * 60)) / 1000
+        );
+
+        // Display countdown
+        resetTimer.textContent =
+            `Next Uma appears in: ${hours}h ${minutes}m ${seconds}s`;
+    }
+
+    // Update immediately
+    updateCountdown();
+
+    // Update every second
+    const countdown = setInterval(function() {
+
+        if (Date.now() - gameData.endedAt >= waitTime) {
+            clearInterval(countdown);
+            updateCountdown();
+            return;
+        }
+
+        updateCountdown();
+
+    }, 1000);
 }
 
 // Update game display
