@@ -66,9 +66,10 @@ img {
 
 /* Uma image */
 .uma-images {
+    position: relative;
     display: flex;
     justify-content: center;
-    align-items: center;
+    align-items: flex-start;
     flex: 0 1 500px;
     min-width: 0;
 }
@@ -82,7 +83,8 @@ img {
 
 .image-cover {
     position: absolute;
-    top: 133px;
+
+    top: 50px;
     left: 40%;
     transform: translateX(-50%);
 
