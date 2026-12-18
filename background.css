@@ -83,7 +83,7 @@ img {
 .image-cover {
     position: absolute;
     top: 133px;
-    left: 37%;
+    left: 40%;
     transform: translateX(-50%);
 
     width: 100px;
