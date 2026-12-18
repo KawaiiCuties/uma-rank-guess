@@ -22,6 +22,7 @@ const umaImages = [
     "partner-897949079.png"
 ];
 
+// Correct ranks
 const umaRanks = {
     "partner-146414829.png": "UG9",
     "partner-342756992.png": "UG8",
@@ -32,28 +33,53 @@ const umaRanks = {
     "partner-897949079.png": "S"
 };
 
-// Select a random image and keep it for 24 hours
-const dailyKey = "dailyUma";
-const savedDaily = JSON.parse(localStorage.getItem(dailyKey));
+// Game settings
+const maxAttempts = 5;
+const waitTime = 5 * 1000;
 
-let dailyData;
+// Load saved game
+let gameData = JSON.parse(localStorage.getItem("gameData"));
 
+// Check whether the previous game has finished its waiting period
 if (
-    !savedDaily ||
-    !umaImages.includes(savedDaily.image) ||
-    Date.now() - savedDaily.timestamp >= 1 * 60 * 1000
+    !gameData ||
+    (gameData.gameOver &&
+        (!gameData.endedAt ||
+            Date.now() - gameData.endedAt >= waitTime))
 ) {
-    dailyData = {
-        image: umaImages[Math.floor(Math.random() * umaImages.length)],
-        timestamp: Date.now()
+    // Avoid selecting the same Uma twice in a row
+    const previousImage = gameData
+        ? gameData.image
+        : localStorage.getItem("lastUmaImage");
+
+    let availableImages = umaImages.filter(
+        image => image !== previousImage
+    );
+
+    if (availableImages.length === 0) {
+        availableImages = umaImages;
+    }
+
+    // Select a new random Uma
+    const randomImage =
+        availableImages[
+            Math.floor(Math.random() * availableImages.length)
+        ];
+
+    gameData = {
+        image: randomImage,
+        attempts: 0,
+        guesses: [],
+        gameOver: false,
+        won: false,
+        endedAt: null
     };
 
-    localStorage.setItem(dailyKey, JSON.stringify(dailyData));
-} else {
-    dailyData = savedDaily;
+    localStorage.setItem("gameData", JSON.stringify(gameData));
 }
 
-const randomImage = dailyData.image;
+// Get current Uma and correct rank
+const randomImage = gameData.image;
 const correctRank = umaRanks[randomImage];
 
 // Display partner image
@@ -66,24 +92,6 @@ const confirmGuess = document.getElementById("confirmGuess");
 const result = document.getElementById("result");
 const attemptsDisplay = document.getElementById("attempts");
 const guessHistory = document.getElementById("guessHistory");
-
-// Maximum attempts
-const maxAttempts = 5;
-
-// Load saved game data
-let gameData = JSON.parse(localStorage.getItem("gameData"));
-
-if (!gameData || gameData.image !== randomImage) {
-    gameData = {
-        image: randomImage,
-        attempts: 0,
-        guesses: [],
-        gameOver: false,
-        won: false
-    };
-
-    localStorage.setItem("gameData", JSON.stringify(gameData));
-}
 
 // Determine color indicator
 function checkRank(guess, correctRank) {
@@ -133,12 +141,49 @@ function loadGuessHistory() {
 // Update remaining attempts
 function updateAttempts() {
     attemptsDisplay.textContent =
-        "Attempts remaining: " + (maxAttempts - gameData.attempts);
+        "Attempts remaining: " +
+        (maxAttempts - gameData.attempts);
 }
 
 // Save game data
 function saveGame() {
     localStorage.setItem("gameData", JSON.stringify(gameData));
+}
+
+// Countdown and reset game
+function scheduleReset() {
+
+    if (!gameData.gameOver) {
+        return;
+    }
+
+    const resetTimer = document.getElementById("resetTimer");
+
+    const countdown = setInterval(function() {
+
+        // Calculate remaining time
+        const elapsedTime = Date.now() - gameData.endedAt;
+        const remainingTime = waitTime - elapsedTime;
+
+        if (remainingTime <= 0) {
+
+            clearInterval(countdown);
+
+            localStorage.setItem("lastUmaImage", gameData.image);
+            localStorage.removeItem("gameData");
+
+            location.reload();
+
+        } else {
+
+            // Convert milliseconds to seconds
+            const seconds = Math.ceil(remainingTime / 1000);
+
+            resetTimer.textContent =
+                "Next Uma appears in: " + seconds + " seconds";
+        }
+
+    }, 250);
 }
 
 // Update game display
@@ -150,10 +195,16 @@ function updateGame() {
         confirmGuess.disabled = true;
 
         if (gameData.won) {
-            result.textContent = "Correct! You guessed the rank!";
+            result.textContent =
+                "Correct! You guessed the rank! A new Uma is coming soon.";
         } else {
-            result.textContent = "Game over! The correct rank was " + correctRank;
+            result.textContent =
+                "Game over! The correct rank was " +
+                correctRank +
+                ". A new Uma is coming soon.";
         }
+
+        scheduleReset();
     }
 }
 
@@ -193,8 +244,11 @@ function saveGuess() {
     if (guess === correctRank) {
         gameData.won = true;
         gameData.gameOver = true;
+        gameData.endedAt = Date.now();
+
     } else if (gameData.attempts >= maxAttempts) {
         gameData.gameOver = true;
+        gameData.endedAt = Date.now();
     }
 
     // Save data
