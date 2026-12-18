@@ -37,7 +37,7 @@ const umaRanks = {
 
 // Game settings
 const maxAttempts = 5;
-const waitTime = 5 * 1000;
+const waitTime = 24 * 60 * 60 * 1000;
 
 // Load saved game
 let gameData = JSON.parse(localStorage.getItem("gameData"));
