@@ -20,7 +20,8 @@ const umaImages = [
     "partner-326178556.png",
     "partner-520924910.png",
     "partner-897949079.png",
-    "partner-739704896.png"
+    "partner-739704896.png",
+    "partner-327897300.png"
 ];
 
 // Correct ranks
@@ -32,7 +33,8 @@ const umaRanks = {
     "partner-326178556.png": "SS",
     "partner-520924910.png": "A+",
     "partner-897949079.png": "S",
-    "partner-739704896.png": "UG3"
+    "partner-739704896.png": "UG3",
+    "partner-327897300.png": "UG7"
 };
 
 // Game settings
